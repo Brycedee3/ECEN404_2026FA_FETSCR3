@@ -282,6 +282,9 @@ BLECharacteristic * pTxCharacteristic;
 bool deviceConnected = false;
 bool oldDeviceConnected = false;
 volatile bool statusLightDirty = false;   // set in BLE task, drawn in loop()
+// Set in the BLE task when the controlling Bluetooth client disconnects;
+// handled in loop() (MCPWM and the TFT must not be touched from the BLE task).
+volatile bool bleLinkDropped = false;
 
 // BLE writes arrive on the Bluetooth task. Everything that touches MCPWM or
 // the TFT must run on the loop() task, so BLE commands are queued here.
@@ -324,6 +327,7 @@ const char *modeToken(FetMode m);
 void broadcast(const String &msg);
 void setFetMode(FetMode m);
 void checkModeSwitch();
+void linkLostShutdown(const char *reason);
 int  readSourceSwitchRaw();
 void setSource(bool ext);
 void checkSourceSwitch();
@@ -1221,6 +1225,25 @@ void checkThermal() {
   }
 }
 
+// ---------------- LINK-LOSS SAFETY SHUTDOWN ----------------
+// Outputs off (latched until a user/app action), red LINK LOST screen.
+// Called from loop() only.
+void linkLostShutdown(const char *reason) {
+  pwmSafeOff();
+  isConnected = false;
+  Serial.printf("INFO:link_lost=%s; outputs off\n", reason);
+  if (!overTemp) {
+    tft.fillScreen(TFT_RED);
+    tft.setTextColor(TFT_WHITE, TFT_RED);
+    tft.setTextSize(3);
+    tft.setCursor(20, 100);
+    tft.print("LINK LOST!");
+    tft.setTextSize(2);
+    tft.setCursor(40, 150);
+    tft.print("Safety Shutdown");
+  }
+}
+
 // ---------------- MODE SWITCH + MODE CHANGES ----------------
 bool modeSwActive(int pin) {
   int v = digitalRead(pin);
@@ -1454,8 +1477,11 @@ class MyServerCallbacks: public BLEServerCallbacks {
     };
     void onDisconnect(BLEServer* pServer) {
       deviceConnected = false;
-      isConnected = false;
-      statusLightDirty = true;
+      // A dropped (or closed) Bluetooth link must turn the outputs off, the same
+      // as a missed heartbeat. Before 10_9 this cleared isConnected, which
+      // disarmed the watchdog and left the FETs switching.
+      if (isConnected) bleLinkDropped = true;   // loop() runs the safety shutdown
+      else             statusLightDirty = true;
     }
 };
 
@@ -1706,20 +1732,15 @@ void loop() {
       oldDeviceConnected = deviceConnected;
   }
 
-  // Safety Heartbeat Watchdog
+  // Bluetooth client disconnected while in control -> same shutdown as the watchdog
+  if (bleLinkDropped) {
+    bleLinkDropped = false;
+    linkLostShutdown("BLE_DISCONNECT");
+  }
+
+  // Safety Heartbeat Watchdog (USB or BLE: no heartbeat for WATCHDOG_TIMEOUT_MS)
   if (isConnected && (millis() - lastHeartbeatTime > WATCHDOG_TIMEOUT_MS)) {
-    pwmSafeOff();
-    isConnected = false; 
-    if (!overTemp) {
-    tft.fillScreen(TFT_RED);
-    tft.setTextColor(TFT_WHITE, TFT_RED);
-    tft.setTextSize(3);
-    tft.setCursor(20, 100);
-    tft.print("LINK LOST!");
-    tft.setTextSize(2);
-    tft.setCursor(40, 150);
-    tft.print("Safety Shutdown");
-    }
+    linkLostShutdown("HEARTBEAT_TIMEOUT");
   }
 
   // Temperature Polling & Fan Hysteresis Control
