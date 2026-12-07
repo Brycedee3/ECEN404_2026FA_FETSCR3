@@ -7,7 +7,7 @@ panel, a desktop app over USB, or a web app over Bluetooth.
 
 | Component | File | Talks to the box over |
 |---|---|---|
-| Firmware | `MCU Code` (`mcuRev10_8.ino`) | — |
+| Firmware | `MCU Code` (`mcuRev10_9.ino`) | — |
 | Desktop app | `APP Code` (`guiRev10_3.py`) | USB serial |
 | Web app | `Website Code` (`FET_GUI_Rev10_4.html`) | Bluetooth Low Energy |
 
@@ -64,7 +64,7 @@ panel, a desktop app over USB, or a web app over Bluetooth.
 | Flash Size / PSRAM | Match your module (e.g. N16R8 → 16 MB / OPI PSRAM) |
 
 ### Flashing
-1. Put `mcuRev10_8.ino` in a folder named `mcuRev10_8` (the IDE requires the names to match).
+1. Put `mcuRev10_9.ino` in a folder named `mcuRev10_9` (the IDE requires the names to match).
    Keep only **one** `.ino` file in that folder.
 2. Close the Serial Monitor and any app that is using the COM port.
 3. If the upload can't connect: unplug USB, **hold BOOT while plugging it back in**, release.
@@ -140,10 +140,10 @@ No install needed, but Web Bluetooth has requirements:
 
 Click **Connect**, choose **FET_Box_BLE**, and log in.
 
-> ⚠️ **Known limitation:** if the Bluetooth link drops, the current firmware does **not**
-> shut the outputs off. The FETs keep switching at the last setting until the app
-> reconnects (automatic, within ~15 s) or someone uses the front panel. Over USB, the
-> watchdog shuts the outputs off after 3 s.
+> **Link-loss safety:** if the Bluetooth link drops (or the web app is closed), the box
+> turns the outputs off immediately and shows LINK LOST. Over USB, the watchdog does the
+> same after 3 s without a heartbeat. Outputs stay off until someone turns a knob, flips a
+> switch or reconnects an app.
 
 ---
 
