@@ -26,3 +26,12 @@ Project Outputs*/
 
 # Folder to save each comparison results
 CompareHistory/
+### Windows ###
+desktop.ini
+Thumbs.db
+
+### Desktop app ###
+__pycache__/
+# Local session log (contains student logins)
+fet_usage_log.csv
+
