@@ -13,7 +13,7 @@ desktop app over USB, or a web app over Bluetooth.
 
 | Folder | Contents |
 |---|---|
-| [`Hardware/Power_PCB`](Hardware/Power_PCB) | Final PCB (Altium): AC/DC input, converters, isolated FET gate drive, PWM, ESP32-S3. Open `404_Final_PCB_Design.PrjPcb`. Schematic PDF included. |
+| [`Hardware/Final_PCB`](Hardware/Final_PCB) | Final board (Altium), power and control on one PCB: AC/DC input, converters, isolated FET gate drive, PWM, ESP32-S3. Open `404_Final_PCB_Design.PrjPcb`. Schematic PDF included. |
 | [`Hardware/Control_PCB`](Hardware/Control_PCB) | Earlier control board (spring 2026): schematics, PDF, and Gerbers in `Gerbers/` |
 | [`Firmware/mcuRev10_9`](Firmware/mcuRev10_9) | ESP32-S3 firmware, `mcuRev10_9.ino` |
 | [`Firmware/Prototypes`](Firmware/Prototypes) | Early test sketches (SPI display + temperature test, BLE UART example). Not used in the final box. |
@@ -54,7 +54,7 @@ desktop app over USB, or a web app over Bluetooth.
 Both boards are Altium Designer projects. Open the `.PrjPcb` file, not the individual
 `.SchDoc` / `.PcbDoc` files, so the libraries and sheets load together.
 
-- **Power PCB** (`Hardware/Power_PCB`): the working copy lives in the team's Altium 365
+- **Final PCB** (`Hardware/Final_PCB`): the working copy lives in the team's Altium 365
   workspace; this folder is a snapshot of it. Component libraries (`.IntLib`, `.SchLib`,
   `.PcbLib`) are stored next to the project so it opens without extra installs.
 - **Control PCB** (`Hardware/Control_PCB`): `Gerbers/ControlPCB_1_Gerbers.zip` is the
